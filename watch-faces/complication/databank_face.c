@@ -26,17 +26,19 @@
 #include <string.h>
 #include "databank_face.h"
 #include "watch.h"
-#include "watch_private_display.h"
+#include "watch_common_display.h"
 
-const char *pi_data[] = {
-    "PI", "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442",
-    "S ", "9192631770",
-    "31", "2147483648",
-    "32", "4294967296",
-    "63", "9223372036854775808",
-    "64", "18446744073709551616",
-};
+// The data lives in databank_private.h, which git ignores. Without it, the dummy example is used.
+#if __has_include("databank_private.h")
+#include "databank_private.h"
+#else
+#include "databank_private.example.h"
+#endif
 //we show 6 characters per screen
+
+// Catches a missing comma or a label without data, either of which shifts every later entry.
+_Static_assert(sizeof(pi_data) / sizeof(pi_data[0]) % 2 == 0,
+               "pi_data needs label/data pairs: check for a missing comma");
 
 const int databank_num_pages = (sizeof(pi_data) / sizeof(char*) / 2);
 
@@ -62,34 +64,31 @@ void databank_face_activate(void *context) {
     databank_state.animating = true;
 }
 
-static void display()
+static void display(void)
 {
-    char buf[14];
+    const char *label = pi_data[databank_state.databank_page * 2 + 0];
+    const char *data = pi_data[databank_state.databank_page * 2 + 1];
     int page = databank_state.current_word;
-    sprintf(buf, "%s%2d", pi_data[databank_state.databank_page * 2 + 0], page);
-    watch_display_string(buf, 0);
-    bool data_ended = false;
-    for (int i = 0; i < 6; i++) {
-        if (pi_data[databank_state.databank_page * 2 + 1][page * 6 + i] == 0) {
-            data_ended = true;
-        }
+    char buf[7];
 
-        if (!data_ended) {
-            watch_display_character(pi_data[databank_state.databank_page * 2 + 1][page * 6 + i], 4 + i);
-        } else {
-            // only 6 digits per page
-            watch_display_character(' ', 4 + i);
-        }
-    }
+    watch_display_text(WATCH_POSITION_TOP_LEFT, label);
+    snprintf(buf, sizeof(buf), "%2d", page);
+    watch_display_text(WATCH_POSITION_TOP_RIGHT, buf);
+    // only 6 characters per page; pad short words with spaces to clear old digits
+    snprintf(buf, sizeof(buf), "%-6.6s", data + page * 6);
+    watch_display_text(WATCH_POSITION_BOTTOM, buf);
 }
 
 bool databank_face_loop(movement_event_t event, void *context) {
     (void) context;
-    int max_words = (strlen(pi_data[databank_state.databank_page * 2 + 1]) - 1) / 6 + 1;
+    size_t data_length = strlen(pi_data[databank_state.databank_page * 2 + 1]);
+    // an empty entry still has one (blank) word
+    int max_words = data_length ? (data_length - 1) / 6 + 1 : 1;
 
     switch (event.event_type) {
         case EVENT_ACTIVATE:
              display();
+             break;
         case EVENT_TICK:
             break;
         case EVENT_LIGHT_BUTTON_UP:

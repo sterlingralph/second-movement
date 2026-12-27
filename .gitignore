@@ -27,3 +27,9 @@ fp-info-cache
 *.plan
 /.direnv
 /.emscripten_cache
+
+# private databank entries
+/watch-faces/complication/databank_private.h
+
+# personal Claude Code settings
+/.claude/settings.local.json

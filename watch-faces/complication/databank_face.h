@@ -31,8 +31,8 @@
  * Displays some pre-defined data that you might want to remember
  * Math constants, birthdays, phone numbers...
  *
- * Usage: Edit the global variable `pi_data` in "databank_face.c"
- * to the define the data that will be displayed. Each "item" contains
+ * Usage: Copy "databank_private.example.h" to "databank_private.h" and edit
+ * `pi_data` there to define the data that will be displayed. Each "item" contains
  * a two-letter label (using the day-of-week display), then a longer
  * string that will be displayed one "word" (six characters) at a time.
  *

@@ -17,7 +17,7 @@ make install                               # copy to watch in bootloader mode (d
 emmake make BOARD=sensorwatch_red DISPLAY=classic
 python3 -m http.server -d build-sim        # open http://localhost:8000/firmware.html
 
-make clean                                 # required whenever BOARD or DISPLAY changes
+make clean                                 # required after changing BOARD, DISPLAY or any header
 make -C tests/wumpus                       # the only test suite; native compiler with ASan/UBSan
 ```
 
@@ -57,6 +57,7 @@ It creates the files and registers them in `movement_faces.h` and `watch-faces.m
 
 ## Build pitfalls
 
+- **Editing a header does not trigger a rebuild; run `make clean` first.** This includes `movement_config.h`, so a changed face list is otherwise silently left out of the firmware. The dependency flags in `gossamer/make.mk` expand so that every compile overwrites one file, `build/.d`.
 - All object files land flat in the build directory, so source basenames must be unique across the whole tree.
 - A new source file that isn't a face must be added to `SRCS` in the `Makefile`, and a new directory to `INCLUDES`.
 - `tests/wumpus` compiles the real `wumpus_face.c` against a stub `movement.h`. If that face starts using another Movement or watch-library call, add it to the stub.
